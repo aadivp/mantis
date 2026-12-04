@@ -1,0 +1,59 @@
+# Runs the whole system locally:  docker compose up --build
+# Then load data:                 docker compose run --rm ingest
+#
+#   web (Next.js, :3000) ──> api (FastAPI, :8000) ──> Parquet files in ./data  (via DuckDB)
+#                                                 └─> postgres (:5432)
+#   ingest (one-off job) ──> writes ./data and records runs in postgres
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: mantis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mantis-local-only}
+      POSTGRES_DB: mantis
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro   # runs 001_init.sql on first start
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mantis"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://mantis:${POSTGRES_PASSWORD:-mantis-local-only}@postgres:5432/mantis
+      CORS_ORIGINS: http://localhost:3000
+    volumes:
+      - ./data:/data
+      - ./config:/config:ro
+      - ./samples:/samples:ro
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  ingest:
+    build: ./backend
+    command: ["mantis-ingest", "run"]
+    environment:
+      DATABASE_URL: postgresql://mantis:${POSTGRES_PASSWORD:-mantis-local-only}@postgres:5432/mantis
+    volumes:
+      - ./data:/data
+      - ./config:/config:ro
+      - ./samples:/samples:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+    profiles: ["jobs"]   # not started by `up`; run it with `docker compose run --rm ingest`
+
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata:

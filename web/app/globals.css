@@ -1,0 +1,53 @@
+:root {
+  --bg: #fafaf7;
+  --fg: #1c1c1a;
+  --muted: #6b6b66;
+  --line: #e3e2dc;
+  --accent: #2f6b4f;
+  --card: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161614;
+    --fg: #ecebe6;
+    --muted: #9b9a93;
+    --line: #2e2d29;
+    --accent: #7fc4a1;
+    --card: #1e1e1b;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 960px; margin: 0 auto; padding: 48px 20px 80px; }
+h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: -0.02em; }
+.sub { color: var(--muted); margin: 0 0 28px; }
+input {
+  width: 100%; padding: 12px 14px; font-size: 1rem; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--card); color: var(--fg);
+}
+input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.results { list-style: none; padding: 0; margin: 12px 0 0; border: 1px solid var(--line);
+  border-radius: 8px; overflow: hidden; background: var(--card); }
+.results button {
+  all: unset; display: flex; justify-content: space-between; gap: 12px; width: 100%;
+  padding: 10px 14px; cursor: pointer; border-bottom: 1px solid var(--line);
+  box-sizing: border-box;
+}
+.results li:last-child button { border-bottom: 0; }
+.results button:hover, .results button:focus-visible { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.code { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 28px 0; }
+.stat { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: var(--card); }
+.stat .label { color: var(--muted); font-size: 0.85rem; }
+.stat .value { font-size: 1.4rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.disclaimer { color: var(--muted); font-size: 0.85rem; margin-top: 20px; }
+.error { color: #b3261e; }

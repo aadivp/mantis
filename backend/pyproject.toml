@@ -1,0 +1,41 @@
+[project]
+name = "mantis"
+version = "0.1.0"
+description = "Hospital price transparency: ingest, normalize, and serve negotiated rates."
+requires-python = ">=3.12"
+dependencies = [
+  "ijson>=3.3",          # streaming JSON parser (never loads a whole file into memory)
+  "pyarrow>=17",         # writes Parquet files in batches
+  "duckdb>=1.1",         # analytical SQL directly over Parquet
+  "fastapi>=0.115",      # HTTP API
+  # fastapi 0.165's built-in telemetry calls an API that opentelemetry-api 1.46 changed.
+  # Remove this pin once FastAPI ships a fix.
+  "opentelemetry-api<1.46",
+  "uvicorn>=0.30",       # ASGI server that runs FastAPI
+  "httpx>=0.27",         # HTTP client for downloading price files
+  "pyyaml>=6",           # config files
+  "psycopg[binary]>=3.2" # Postgres driver
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+mantis-ingest = "mantis.ingest.cli:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["mantis*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

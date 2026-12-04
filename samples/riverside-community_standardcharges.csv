@@ -1,0 +1,8 @@
+hospital_name,last_updated_on,version,location_name,hospital_address,license_number|ZZ,"To the best of its knowledge and belief, the hospital has included all applicable standard charge information..."
+Riverside Community Hospital,2026-09-30,2.2.0,Riverside Community Hospital,"300 Placeholder Rd, Springfield, ZZ 00000",222222,true
+description,code|1,code|1|type,modifiers,setting,standard_charge|gross,standard_charge|discounted_cash,standard_charge|min,standard_charge|max,standard_charge|Acme Health|PPO|negotiated_dollar,standard_charge|Acme Health|PPO|negotiated_percentage,standard_charge|Acme Health|PPO|negotiated_algorithm,estimated_amount|Acme Health|PPO,standard_charge|Acme Health|PPO|methodology,standard_charge|Beacon Insurance|Commercial|negotiated_dollar,standard_charge|Beacon Insurance|Commercial|negotiated_percentage,standard_charge|Beacon Insurance|Commercial|negotiated_algorithm,estimated_amount|Beacon Insurance|Commercial,standard_charge|Beacon Insurance|Commercial|methodology,additional_generic_notes
+MRI knee no contrast,73721,CPT,,outpatient,3100.00,820.00,495.00,1210.00,1210.00,,,,fee schedule,495.00,,,,fee schedule,
+Metabolic panel comprehensive,80053,CPT,,both,240.00,48.00,11.90,64.00,64.00,,,,fee schedule,11.90,,,,fee schedule,
+Colonoscopy diagnostic,45378,CPT,,outpatient,6900.00,1850.00,1180.00,2875.00,2875.00,,,,case rate,1180.00,,,,case rate,
+Joint replacement lower extremity w/o MCC,470,MS-DRG,,inpatient,87500.00,27500.00,16900.00,36800.00,36800.00,,,,case rate,16900.00,,,,case rate,
+Electrocardiogram routine,93000,CPT,,outpatient,180.00,40.00,,,,,,,,,,,,,

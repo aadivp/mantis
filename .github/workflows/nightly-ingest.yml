@@ -1,0 +1,32 @@
+# Re-downloads every hospital's price file each night and checks data quality.
+# Today it saves the resulting Parquet files as a downloadable artifact.
+# Once deployed, add a step that uploads them to your server or object storage.
+name: Nightly ingest
+
+on:
+  schedule:
+    - cron: "17 7 * * *"   # 07:17 UTC daily (an off-peak minute to be polite to servers)
+  workflow_dispatch: {}     # also allows a manual "Run workflow" button
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install ./backend
+      - name: Ingest all hospitals in config/hospitals.yaml
+        run: mantis-ingest run
+        env:
+          MANTIS_DATA_DIR: ${{ github.workspace }}/data
+          MANTIS_CONFIG_DIR: ${{ github.workspace }}/config
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prices-${{ github.run_id }}
+          path: data/prices/
+          retention-days: 14

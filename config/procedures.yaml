@@ -1,0 +1,20 @@
+# The procedures people can search for.
+#
+# Names here are our own plain-language wording. CPT code *descriptions* are
+# copyrighted by the AMA, so don't paste official CPT descriptor text in here.
+# Codes themselves are fine to use. Verify codes against the CMS list of
+# shoppable services before launch.
+
+procedures:
+  - {code: "73721", code_type: CPT, name: "MRI of the knee (or other leg joint), no contrast", category: Imaging}
+  - {code: "70553", code_type: CPT, name: "MRI of the brain, with and without contrast", category: Imaging}
+  - {code: "74177", code_type: CPT, name: "CT scan of abdomen and pelvis, with contrast", category: Imaging}
+  - {code: "71046", code_type: CPT, name: "Chest X-ray, two views", category: Imaging}
+  - {code: "45378", code_type: CPT, name: "Colonoscopy, diagnostic", category: Procedures}
+  - {code: "93000", code_type: CPT, name: "Electrocardiogram (ECG/EKG), routine", category: Tests}
+  - {code: "80053", code_type: CPT, name: "Comprehensive metabolic panel (blood test)", category: Lab}
+  - {code: "85025", code_type: CPT, name: "Complete blood count (CBC) with differential", category: Lab}
+  - {code: "99213", code_type: CPT, name: "Office visit, established patient, low complexity", category: Visits}
+  - {code: "27447", code_type: CPT, name: "Total knee replacement (surgeon's procedure)", category: Surgery}
+  - {code: "470", code_type: MS-DRG, name: "Hip or knee replacement hospital stay, without major complications", category: Surgery}
+  - {code: "59400", code_type: CPT, name: "Vaginal delivery, including routine prenatal and postpartum care", category: Maternity}
