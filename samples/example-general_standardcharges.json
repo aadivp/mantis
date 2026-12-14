@@ -2,9 +2,16 @@
   "hospital_name": "Example General Hospital",
   "last_updated_on": "2026-07-01",
   "version": "2.2.0",
-  "hospital_location": ["Example General Hospital"],
-  "hospital_address": ["100 Sample St, Springfield, ZZ 00000"],
-  "license_information": {"license_number": "000000", "state": "ZZ"},
+  "hospital_location": [
+    "Example General Hospital"
+  ],
+  "hospital_address": [
+    "100 Sample St, Springfield, ZZ 00000"
+  ],
+  "license_information": {
+    "license_number": "000000",
+    "state": "ZZ"
+  },
   "affirmation": {
     "affirmation": "To the best of its knowledge and belief, the hospital has included all applicable standard charge information...",
     "confirm_affirmation": true
@@ -12,66 +19,180 @@
   "standard_charge_information": [
     {
       "description": "MRI knee without contrast",
-      "code_information": [{"code": "73721", "type": "CPT"}, {"code": "40012345", "type": "CDM"}],
+      "code_information": [
+        {
+          "code": "73721",
+          "type": "CPT"
+        },
+        {
+          "code": "40012345",
+          "type": "CDM"
+        }
+      ],
       "standard_charges": [
         {
-          "setting": "outpatient", "gross_charge": 4200.00, "discounted_cash": 1050.00,
-          "minimum": 610.00, "maximum": 1890.00,
+          "setting": "outpatient",
+          "gross_charge": 4200.0,
+          "discounted_cash": 1050.0,
+          "minimum": 610.0,
+          "maximum": 1890.0,
           "payers_information": [
-            {"payer_name": "Acme Health", "plan_name": "PPO", "standard_charge_dollar": 1890.00, "methodology": "fee schedule"},
-            {"payer_name": "Acme Health", "plan_name": "HMO", "standard_charge_dollar": 1420.50, "methodology": "fee schedule"},
-            {"payer_name": "Beacon Insurance", "plan_name": "Commercial", "standard_charge_dollar": 610.00, "methodology": "fee schedule"},
-            {"payer_name": "Cardinal Care", "plan_name": "Medicare Advantage", "standard_charge_percentage": 45, "estimated_amount": 1890.00, "methodology": "percent of total billed charges"}
+            {
+              "payer_name": "Acme Health",
+              "plan_name": "PPO",
+              "standard_charge_dollar": 1890.0,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Acme Health",
+              "plan_name": "HMO",
+              "standard_charge_dollar": 1420.5,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Beacon Insurance",
+              "plan_name": "Commercial",
+              "standard_charge_dollar": 610.0,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Cardinal Care",
+              "plan_name": "Medicare Advantage",
+              "standard_charge_percentage": 45,
+              "estimated_amount": 1890.0,
+              "methodology": "percent of total billed charges"
+            }
+          ]
+        },
+        {
+          "setting": "outpatient",
+          "modifier_code": [
+            "52"
+          ],
+          "gross_charge": 900.0,
+          "discounted_cash": 200.0,
+          "payers_information": [
+            {
+              "payer_name": "Acme Health",
+              "plan_name": "PPO",
+              "standard_charge_dollar": 150.0,
+              "methodology": "fee schedule"
+            }
           ]
         }
       ]
     },
     {
       "description": "Comprehensive metabolic panel",
-      "code_information": [{"code": "80053", "type": "CPT"}],
+      "code_information": [
+        {
+          "code": "80053",
+          "type": "CPT"
+        }
+      ],
       "standard_charges": [
         {
-          "setting": "both", "gross_charge": 310.00, "discounted_cash": 62.00,
-          "minimum": 14.50, "maximum": 88.00,
+          "setting": "both",
+          "gross_charge": 310.0,
+          "discounted_cash": 62.0,
+          "minimum": 14.5,
+          "maximum": 88.0,
           "payers_information": [
-            {"payer_name": "Acme Health", "plan_name": "PPO", "standard_charge_dollar": 88.00, "methodology": "fee schedule"},
-            {"payer_name": "Beacon Insurance", "plan_name": "Commercial", "standard_charge_dollar": 14.50, "methodology": "fee schedule"}
+            {
+              "payer_name": "Acme Health",
+              "plan_name": "PPO",
+              "standard_charge_dollar": 88.0,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Beacon Insurance",
+              "plan_name": "Commercial",
+              "standard_charge_dollar": 14.5,
+              "methodology": "fee schedule"
+            }
           ]
         }
       ]
     },
     {
       "description": "Diagnostic colonoscopy",
-      "code_information": [{"code": "45378", "type": "CPT"}],
+      "code_information": [
+        {
+          "code": "45378",
+          "type": "CPT"
+        }
+      ],
       "standard_charges": [
         {
-          "setting": "outpatient", "gross_charge": 7800.00, "discounted_cash": 2100.00,
-          "minimum": 1320.00, "maximum": 3450.00,
+          "setting": "outpatient",
+          "gross_charge": 7800.0,
+          "discounted_cash": 2100.0,
+          "minimum": 1320.0,
+          "maximum": 3450.0,
           "payers_information": [
-            {"payer_name": "Acme Health", "plan_name": "PPO", "standard_charge_dollar": 3450.00, "methodology": "case rate"},
-            {"payer_name": "Beacon Insurance", "plan_name": "Commercial", "standard_charge_dollar": 1320.00, "methodology": "case rate"}
+            {
+              "payer_name": "Acme Health",
+              "plan_name": "PPO",
+              "standard_charge_dollar": 3450.0,
+              "methodology": "case rate"
+            },
+            {
+              "payer_name": "Beacon Insurance",
+              "plan_name": "Commercial",
+              "standard_charge_dollar": 1320.0,
+              "methodology": "case rate"
+            }
           ]
         }
       ]
     },
     {
       "description": "Major joint replacement of lower extremity without MCC",
-      "code_information": [{"code": "470", "type": "MS-DRG"}],
+      "code_information": [
+        {
+          "code": "470",
+          "type": "MS-DRG"
+        }
+      ],
       "standard_charges": [
         {
-          "setting": "inpatient", "gross_charge": 98000.00, "discounted_cash": 31000.00,
-          "minimum": 18500.00, "maximum": 42000.00,
+          "setting": "inpatient",
+          "gross_charge": 98000.0,
+          "discounted_cash": 31000.0,
+          "minimum": 18500.0,
+          "maximum": 42000.0,
           "payers_information": [
-            {"payer_name": "Acme Health", "plan_name": "PPO", "standard_charge_dollar": 42000.00, "methodology": "case rate"},
-            {"payer_name": "Beacon Insurance", "plan_name": "Commercial", "standard_charge_dollar": 18500.00, "methodology": "case rate"}
+            {
+              "payer_name": "Acme Health",
+              "plan_name": "PPO",
+              "standard_charge_dollar": 42000.0,
+              "methodology": "case rate"
+            },
+            {
+              "payer_name": "Beacon Insurance",
+              "plan_name": "Commercial",
+              "standard_charge_dollar": 18500.0,
+              "methodology": "case rate"
+            }
           ]
         }
       ]
     },
     {
       "description": "Chest X-ray, two views",
-      "code_information": [{"code": "71046", "type": "CPT"}],
-      "standard_charges": [{"setting": "outpatient", "gross_charge": 520.00, "discounted_cash": 95.00}]
+      "code_information": [
+        {
+          "code": "71046",
+          "type": "CPT"
+        }
+      ],
+      "standard_charges": [
+        {
+          "setting": "outpatient",
+          "gross_charge": 520.0,
+          "discounted_cash": 95.0
+        }
+      ]
     }
   ]
 }

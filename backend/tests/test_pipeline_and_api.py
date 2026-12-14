@@ -70,6 +70,9 @@ def test_end_to_end(settings):
     # Sorted cheapest median first: Riverside (495, 1210) has the lowest median.
     assert body["hospitals"][0]["hospital_id"] == "riverside-community"
 
+    # The limited (modifier 52) MRI at Example General ($150) must not count as the cheapest price.
+    assert all(h["negotiated_min"] != 150.0 for h in body["hospitals"])
+
     detail = client.get("/prices/example-general", params={"code": "73721"}).json()
     assert len(detail["rates"]) == 4
     assert client.get("/prices/nope", params={"code": "73721"}).status_code == 404

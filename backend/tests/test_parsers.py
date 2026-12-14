@@ -16,8 +16,10 @@ def test_json_parser(samples):
     rows = list(parse_json.parse(samples / "example-general_standardcharges.json", "eg"))
     assert {r.hospital_name for r in rows} == {"Example General Hospital"}
 
-    knee = [r for r in rows if r.code == "73721"]
-    assert len(knee) == 4  # four payer/plan rates
+    knee = [r for r in rows if r.code == "73721" and r.modifiers is None]
+    assert len(knee) == 4  # four payer/plan rates for the standard (unmodified) MRI
+    limited = [r for r in rows if r.code == "73721" and r.modifiers == "52"]
+    assert len(limited) == 1 and limited[0].negotiated_dollar == 150.0
     assert {r.payer_name for r in knee} == {"Acme Health", "Beacon Insurance", "Cardinal Care"}
     assert min(r.negotiated_dollar for r in knee if r.negotiated_dollar) == 610.0
     pct = next(r for r in knee if r.payer_name == "Cardinal Care")

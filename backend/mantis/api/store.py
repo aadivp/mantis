@@ -23,6 +23,17 @@ def _code_types(code_type: str | None) -> list[str] | None:
     return _EQUIVALENT_CODE_TYPES.get(upper, [upper])
 
 
+# Billing modifiers that make a row a different service than the standard one:
+# 50 = both sides, 52 = reduced/limited, 73/74 = discontinued procedure,
+# 26 = professional (doctor) component only, TC = technical component only.
+# LT/RT (left/right) are kept: they're the same standard service.
+NON_STANDARD_MODIFIERS = ["50", "52", "73", "74", "26", "TC"]
+_STANDARD_ONLY = (
+    "NOT list_has_any("
+    "regexp_split_to_array(upper(coalesce(modifiers, '')), '[|,; ]+'), $nonstd)"
+)
+
+
 class PriceStore:
     def __init__(self, prices_dir: Path):
         self.prices_dir = prices_dir
@@ -59,8 +70,10 @@ class PriceStore:
         conn = self._conn()
         if conn is None:
             return {"summary": None, "hospitals": []}
-        params = {"code": code, "types": _code_types(code_type)}
-        where = "code = $code AND ($types IS NULL OR list_contains($types, code_type))"
+        params = {"code": code, "types": _code_types(code_type),
+                  "nonstd": NON_STANDARD_MODIFIERS}
+        where = ("code = $code AND ($types IS NULL OR list_contains($types, code_type)) AND "
+                 + _STANDARD_ONLY)
         with conn:
             hospitals = self._rows(conn.execute(f"""
                 SELECT hospital_id,
@@ -95,14 +108,16 @@ class PriceStore:
         conn = self._conn()
         if conn is None:
             return []
-        params = {"hid": hospital_id, "code": code, "types": _code_types(code_type)}
+        params = {"hid": hospital_id, "code": code, "types": _code_types(code_type),
+                  "nonstd": NON_STANDARD_MODIFIERS}
         with conn:
-            return self._rows(conn.execute("""
+            return self._rows(conn.execute(f"""
                 SELECT DISTINCT payer_name, plan_name, setting, negotiated_dollar,
                        negotiated_percentage, negotiated_algorithm, estimated_amount, methodology
                 FROM prices
                 WHERE hospital_id = $hid AND code = $code
                   AND ($types IS NULL OR list_contains($types, code_type))
+                  AND {_STANDARD_ONLY}
                   AND payer_name IS NOT NULL
                 ORDER BY negotiated_dollar NULLS LAST, payer_name, plan_name
             """, params))
