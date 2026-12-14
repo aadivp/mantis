@@ -163,7 +163,7 @@ export default function Home() {
             <span className="brand__dot" />
             mantis
           </span>
-          <span className="nav__meta">DC · Maryland · Virginia</span>
+          <span className="nav__meta">For DMV residents, by DMV residents</span>
         </header>
 
         <div className="hero__body">
