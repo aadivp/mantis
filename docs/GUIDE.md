@@ -169,6 +169,27 @@ and add a test. Over time this becomes your most valuable asset.
 
 ---
 
+## 10. The bill checker: LLM + RAG (`backend/mantis/bills/`, `backend/mantis/rag/`)
+
+A user uploads a hospital bill. Four steps turn it into a list of savings:
+
+| Step | Code | What happens |
+|---|---|---|
+| 1. Read | `bills/extract.py` | Claude (`claude-opus-5-5`) reads the PDF or photo and returns line items as validated JSON (structured outputs with a Pydantic schema). Only the last 4 digits of account numbers are kept. |
+| 2. Match | `bills/match.py` | Each line gets a billing code: printed on the bill, or found by **vector search**. The line's text is embedded and compared with ~100K code descriptions taken from the hospitals' own price files ("HC CBC W/DIFF" → CPT 85025). Then DuckDB looks up that hospital's posted list price, cash price and insurer rate. |
+| 3. Check | `bills/checks.py` | Plain-Python rules that don't need a model: duplicates, charges above the hospital's own list or cash price, room charged on discharge day, a bill $400+ over the Good Faith Estimate, income-based financial assistance (federal poverty level math). |
+| 4. Analyze | `bills/analyze.py` | **RAG.** The checks and the patient's situation become search queries. pgvector returns the most relevant sections of the savings knowledge base (`config/knowledge/*.md`: No Surprises Act, 501(r) charity care, Maryland's all-payer rules, Medicaid look-back, billing errors...). Claude gets the bill, prices, checks and those excerpts, and writes ranked opportunities, savings ranges, questions to ask and a dispute letter, citing excerpts by id. `finalize()` then drops citations it wasn't given and caps savings at the amount due. |
+
+**Why both rules and an LLM?** Rules are exact and testable but rigid; the model handles messy bills and explains things in plain English. Rules find the money; the model explains it and catches what rules can't. Retrieval keeps the model's legal claims grounded in vetted, sourced text instead of its memory.
+
+**The vector database.** Postgres with the pgvector extension (`db/migrations/002_rag.sql`): `code_catalog` and `knowledge_chunks`, each with a 384-number `embedding` column and an HNSW index for fast nearest-neighbour search by cosine distance. Embeddings come from `BAAI/bge-small-en-v1.5`, run locally with fastembed (ONNX), so indexing costs nothing and needs no key. Build it with:
+
+```bash
+docker compose run --rm ingest mantis-ingest index
+```
+
+**Privacy.** Bills are processed in memory and sent to the Claude API; Mantis doesn't store them. A real deployment handling other people's bills would need a privacy policy and a review of HIPAA obligations.
+
 # What to learn, in order
 
 Learn each thing **by changing this project**, not by watching courses first.

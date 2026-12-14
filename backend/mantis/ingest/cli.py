@@ -1,4 +1,4 @@
-"""Command line entry point: `mantis-ingest run`.
+"""Command line entry point: `mantis-ingest run | seed | migrate | index`.
 
 Exit code is non-zero when any hospital fails, so CI and cron jobs notice.
 """
@@ -31,11 +31,19 @@ def main(argv: list[str] | None = None) -> int:
                         default=settings.config_dir / "hospitals.yaml")
     seed_p.add_argument("--procedures", type=Path,
                         default=settings.config_dir / "procedures.yaml")
+    sub.add_parser("migrate", help="apply db/migrations/*.sql to Postgres")
+    index_p = sub.add_parser("index", help="build the vector database (codes + knowledge)")
+    index_p.add_argument("--only", choices=["codes", "knowledge"],
+                         help="rebuild just one of the two indexes")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     if args.command == "seed":
         return seed(settings, args.hospitals, args.procedures)
+    if args.command == "migrate":
+        return migrate(settings)
+    if args.command == "index":
+        return index(settings, args.only)
     results = run(settings, args.hospitals, args.procedures, args.only)
 
     for r in results:
@@ -58,6 +66,34 @@ def seed(settings: Settings, hospitals_file: Path, procedures_file: Path) -> int
         procedures = load_procedures(procedures_file)
         db.upsert_procedures(conn, procedures)
     print(f"seeded {len(hospitals)} hospitals and {len(procedures)} procedures")
+    return 0
+
+
+def migrate(settings: Settings) -> int:
+    if not settings.database_url:
+        print("DATABASE_URL is not set", file=sys.stderr)
+        return 1
+    with db.connect(settings.database_url) as conn:
+        applied = db.migrate(conn, settings.migrations_dir)
+    print(f"applied {', '.join(applied)}")
+    return 0
+
+
+def index(settings: Settings, only: str | None) -> int:
+    """Embed billing-code descriptions and the knowledge base into pgvector."""
+    from ..rag.embed import default_embedder
+    from ..rag.index import index_codes, index_knowledge
+
+    if migrate(settings):
+        return 1
+    embedder = default_embedder()
+    with db.connect(settings.database_url) as conn:
+        if only in (None, "knowledge"):
+            n = index_knowledge(conn, embedder, settings.knowledge_dir)
+            print(f"indexed {n} knowledge chunks")
+        if only in (None, "codes"):
+            n = index_codes(conn, embedder, settings.prices_dir)
+            print(f"indexed {n:,} code descriptions")
     return 0
 
 

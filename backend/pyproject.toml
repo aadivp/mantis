@@ -1,7 +1,7 @@
 [project]
 name = "mantis"
 version = "0.1.0"
-description = "Hospital price transparency: ingest, normalize, and serve negotiated rates."
+description = "Hospital bill checker: posted prices, rule checks and RAG over savings rules."
 requires-python = ">=3.12"
 dependencies = [
   "ijson>=3.3",          # streaming JSON parser (never loads a whole file into memory)
@@ -14,7 +14,10 @@ dependencies = [
   "uvicorn>=0.30",       # ASGI server that runs FastAPI
   "httpx>=0.27",         # HTTP client for downloading price files
   "pyyaml>=6",           # config files
-  "psycopg[binary]>=3.2" # Postgres driver
+  "psycopg[binary]>=3.2", # Postgres driver
+  "anthropic>=2.20",      # Claude API: reads bills, writes the savings analysis
+  "fastembed>=0.7",       # local text embeddings (ONNX) for pgvector search
+  "python-multipart>=0.0.9" # file uploads in FastAPI
 ]
 
 [project.optional-dependencies]

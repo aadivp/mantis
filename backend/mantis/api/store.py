@@ -121,3 +121,79 @@ class PriceStore:
                   AND payer_name IS NOT NULL
                 ORDER BY negotiated_dollar NULLS LAST, payer_name, plan_name
             """, params))
+
+    def bill_prices(self, hospital_id: str | None, items: list[tuple[str, str | None]],
+                    payer: str | None) -> dict[tuple[str, str | None], dict]:
+        """Posted prices for each (code, code_type) on a bill.
+
+        For the billing hospital: its gross (list) price, its cash price range, and the
+        median rate it negotiated with the patient's insurer (matched by name). Across
+        the region: the lowest posted cash price and where it is.
+        """
+        conn = self._conn()
+        out: dict[tuple[str, str | None], dict] = {}
+        if conn is None:
+            return out
+        with conn:
+            for code, code_type in dict.fromkeys(items):
+                params = {"code": code, "types": _code_types(code_type),
+                          "nonstd": NON_STANDARD_MODIFIERS, "hid": hospital_id,
+                          "payer": f"%{payer.strip()}%" if payer else None}
+                where = ("code = $code AND ($types IS NULL OR list_contains($types, code_type))"
+                         " AND " + _STANDARD_ONLY)
+                here = self._rows(conn.execute(f"""
+                    SELECT max(gross_charge)    AS gross_max,
+                           min(discounted_cash) AS cash_low,
+                           max(discounted_cash) AS cash_high,
+                           median(negotiated_dollar) AS negotiated_median,
+                           median(negotiated_dollar) FILTER (
+                               WHERE $payer IS NOT NULL AND payer_name ILIKE $payer
+                           ) AS payer_median
+                    FROM prices WHERE hospital_id = $hid AND {where}
+                """, params))[0]
+                params.pop("hid")
+                params.pop("payer")
+                cheapest = self._rows(conn.execute(f"""
+                    SELECT hospital_id, min(discounted_cash) AS cash
+                    FROM prices WHERE {where} AND discounted_cash IS NOT NULL
+                    GROUP BY hospital_id ORDER BY cash LIMIT 1
+                """, params))
+                out[(code, code_type)] = {
+                    **here,
+                    "region_cash_min": cheapest[0]["cash"] if cheapest else None,
+                    "region_cash_min_hospital": cheapest[0]["hospital_id"] if cheapest else None,
+                }
+        return out
+
+    def codes_for_descriptions(self, hospital_id: str | None,
+                               descriptions: list[str]) -> dict[str, tuple[str, str]]:
+        """Exact (case-insensitive) wording lookups in one hospital's own price file.
+        Bills usually print the same chargemaster text the hospital publishes."""
+        conn = self._conn()
+        if conn is None or not hospital_id or not descriptions:
+            return {}
+        wanted = sorted({d.strip().lower() for d in descriptions if d and d.strip()})
+        with conn:
+            rows = conn.execute("""
+                SELECT lower(trim(description)) AS d, code, code_type, count(*) AS n
+                FROM prices
+                WHERE hospital_id = $hid AND list_contains($wanted, lower(trim(description)))
+                  AND code_type IN ('CPT', 'HCPCS', 'MS-DRG')
+                GROUP BY ALL ORDER BY n DESC
+            """, {"hid": hospital_id, "wanted": wanted}).fetchall()
+        out: dict[str, tuple[str, str]] = {}
+        for d, code, code_type, _ in rows:
+            out.setdefault(d, (code, code_type))
+        return out
+
+    def hospital_codes(self, hospital_id: str | None, codes: list[str]) -> set[str]:
+        """Which of `codes` this hospital posts a price for."""
+        conn = self._conn()
+        if conn is None or not hospital_id or not codes:
+            return set()
+        with conn:
+            rows = conn.execute(
+                "SELECT DISTINCT code FROM prices WHERE hospital_id = $hid"
+                " AND list_contains($codes, code)",
+                {"hid": hospital_id, "codes": sorted(set(codes))}).fetchall()
+        return {r[0] for r in rows}

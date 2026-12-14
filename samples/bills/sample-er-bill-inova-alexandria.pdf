@@ -1,0 +1,53 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 2383 >>
+stream
+BT /F1 16 Tf 50 760 Td (INOVA ALEXANDRIA HOSPITAL) Tj ET
+BT /F1 9 Tf 50 744 Td (4320 Seminary Road, Alexandria, VA 22304   Patient Financial Services 1-855-000-0000) Tj ET
+BT /F1 12 Tf 50 712 Td (ITEMIZED STATEMENT  -  SAMPLE FOR TESTING, NOT A REAL BILL) Tj ET
+BT /F1 10 Tf 50 690 Td (Patient: Jordan Sample          Account: ****4821          Statement date: 11/02/2026) Tj ET
+BT /F1 10 Tf 50 676 Td (Guarantor: Jordan Sample, 100 Example St, Alexandria, VA 22314) Tj ET
+BT /F1 10 Tf 50 662 Td (Visit: Emergency  10/04/2026      Insurance: NONE - SELF PAY) Tj ET
+BT /F1 9 Tf 50 630 Td (DATE        REV   CODE    DESCRIPTION                                 QTY      CHARGE) Tj ET
+BT /F1 9 Tf 50 612 Td (10/04/2026  0450  99284   HC LEVEL 4 E&M ED                             1    2,917.00) Tj ET
+BT /F1 9 Tf 50 596 Td (10/04/2026  0300  85025   HC BLOOD COUNT COMP AUTO DIFF WBC             1      201.00) Tj ET
+BT /F1 9 Tf 50 580 Td (10/04/2026  0300  85025   HC BLOOD COUNT COMP AUTO DIFF WBC             1      201.00) Tj ET
+BT /F1 9 Tf 50 564 Td (10/04/2026  0300  80053   HC PANEL COMPREHENSIVE METABOLIC              1      389.00) Tj ET
+BT /F1 9 Tf 50 548 Td (10/04/2026  0300  36415   HC VENIPUNCTURE                               1       21.00) Tj ET
+BT /F1 9 Tf 50 532 Td (10/04/2026  0300          HC URINALYSIS AUTO W/O SCOPE                  1      112.00) Tj ET
+BT /F1 9 Tf 50 516 Td (10/04/2026  0324  71046   HC XR CHEST 2 VIEWS                           1      494.00) Tj ET
+BT /F1 9 Tf 50 500 Td (10/04/2026  0450  96374   HC IV PUSH 1ST SBST/DRUG                      1      534.00) Tj ET
+BT /F1 9 Tf 50 484 Td (10/04/2026  0636  J2405   ONDANSETRON HCL 4 MG INJ                      1       48.00) Tj ET
+BT /F1 9 Tf 50 468 Td (10/04/2026  0258          HC SODIUM CHLORIDE 0.9% 1000ML                1       85.00) Tj ET
+BT /F1 10 Tf 50 442 Td (TOTAL CHARGES                                                            5,002.00) Tj ET
+BT /F1 10 Tf 50 426 Td (INSURANCE PAYMENTS                                                           0.00) Tj ET
+BT /F1 10 Tf 50 410 Td (ADJUSTMENTS                                                                  0.00) Tj ET
+BT /F1 12 Tf 50 390 Td (AMOUNT DUE BY 12/02/2026                                  $   5,002.00) Tj ET
+BT /F1 9 Tf 50 358 Td (Unpaid balances may be referred to a collection agency after 120 days.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000002675 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2743
+%%EOF

@@ -6,8 +6,8 @@ const sans = Geist({ subsets: ["latin"], variable: "--font-sans" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "Mantis: what DMV hospitals actually charge",
-  description: "Compare cash and insurer prices across DC, Maryland and Virginia hospitals.",
+  title: "Mantis: check your hospital bill",
+  description: "Upload a hospital bill and find errors, overcharges and assistance you qualify for in DC, Maryland and Virginia.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

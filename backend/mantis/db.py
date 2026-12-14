@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 from contextlib import contextmanager
+from pathlib import Path
 
 import psycopg
 from psycopg.rows import dict_row
@@ -104,3 +105,24 @@ def search_procedures(conn, query: str, limit: int = 20) -> list[dict]:
             {"q": query, "prefix": f"{query}%", "contains": f"%{query}%", "limit": limit},
         )
         return cur.fetchall()
+
+
+def migrate(conn, migrations_dir: Path) -> list[str]:
+    """Apply every .sql file in order. Each file is written to be safe to re-run."""
+    applied = []
+    for path in sorted(migrations_dir.glob("*.sql")):
+        conn.execute(path.read_text())
+        applied.append(path.name)
+    conn.commit()
+    return applied
+
+
+def rag_ready(conn) -> bool:
+    """True once `mantis-ingest index` has filled the vector tables."""
+    row = conn.execute(
+        "SELECT to_regclass('code_catalog') IS NOT NULL"
+        " AND to_regclass('knowledge_chunks') IS NOT NULL"
+    ).fetchone()
+    if not row or not row[0]:
+        return False
+    return conn.execute("SELECT EXISTS (SELECT 1 FROM knowledge_chunks)").fetchone()[0]

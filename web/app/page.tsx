@@ -1,12 +1,17 @@
 "use client";
 
-// Mantis home screen.
-// 1. Search a procedure ("knee mri")        -> GET /procedures?q=...
-// 2. Pick one: a panel slides in            -> GET /prices?code=...
-// 3. Pick a hospital: a second panel slides -> GET /prices/{hospital_id}?code=...
+// Mantis home screen. Two tools:
+// A. Check my bill: upload a bill, a panel slides in and walks through the analysis
+//    (see components/BillFlow.tsx).
+// B. Compare prices:
+//    1. Search a procedure ("knee mri")        -> GET /procedures?q=...
+//    2. Pick one: a panel slides in            -> GET /prices?code=...
+//    3. Pick a hospital: a second panel slides -> GET /prices/{hospital_id}?code=...
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Heatwave from "./components/Heatwave";
+import Logo from "./components/Logo";
+import BillFlow from "./components/BillFlow";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -85,6 +90,8 @@ export default function Home() {
   const [hospital, setHospital] = useState<HospitalPrice | null>(null);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [mode, setMode] = useState<"bill" | "price">("bill");
+  const [billFile, setBillFile] = useState<File | null>(null);
 
   // Search procedures as the user types (debounced so we don't fire on every keystroke).
   useEffect(() => {
@@ -111,12 +118,13 @@ export default function Home() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (hospital) setHospital(null);
+      if (billFile) setBillFile(null);
+      else if (hospital) setHospital(null);
       else if (selected) setSelected(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [hospital, selected]);
+  }, [billFile, hospital, selected]);
 
   async function choose(p: Procedure) {
     setFocused(false);
@@ -136,10 +144,11 @@ export default function Home() {
   }
 
   const open = selected !== null;
+  const billOpen = billFile !== null;
   const showResults = focused && matches.length > 0;
 
   return (
-    <div className={`app ${open ? "app--panel-open" : ""}`}>
+    <div className={`app ${open || billOpen ? "app--panel-open" : ""}`}>
       <section className="hero">
         <div className="hero__bg" aria-hidden="true">
           <Heatwave
@@ -160,24 +169,37 @@ export default function Home() {
 
         <header className="nav">
           <span className="brand">
-            <span className="brand__dot" />
+            <Logo size={24} />
             mantis
           </span>
           <span className="nav__meta">For DMV residents, by DMV residents</span>
         </header>
 
         <div className="hero__body">
-          <p className="eyebrow">Hospital price transparency, made readable</p>
+          <p className="eyebrow">Hospital bill checker for DC, Maryland &amp; Virginia</p>
           <h1>
-            Know the price
+            Upload your bill.
             <br />
-            <span className="accent">before the bill.</span>
+            <span className="accent">Find what you don&rsquo;t owe.</span>
           </h1>
           <p className="lede">
-            Real cash and insurer prices from 21 DMV hospitals, pulled straight from the price files
-            they&rsquo;re required to publish.
+            Mantis reads your hospital bill, checks every line against the prices the hospital is
+            required to publish, and finds errors, protections and assistance you qualify for.
           </p>
 
+          <div className="tabs" role="tablist">
+            <button role="tab" aria-selected={mode === "bill"} className={mode === "bill" ? "on" : ""} onClick={() => setMode("bill")}>
+              Check my bill
+            </button>
+            <button role="tab" aria-selected={mode === "price"} className={mode === "price" ? "on" : ""} onClick={() => setMode("price")}>
+              Compare prices
+            </button>
+          </div>
+
+          {mode === "bill" && <Dropzone onFile={setBillFile} />}
+
+          {mode === "price" && (
+          <>
           <div className={`search ${showResults ? "search--open" : ""}`}>
             <svg className="search__icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
@@ -228,6 +250,8 @@ export default function Home() {
               </button>
             ))}
           </div>
+          </>
+          )}
         </div>
 
         <dl className="facts">
@@ -246,7 +270,19 @@ export default function Home() {
         </dl>
       </section>
 
-      <div className={`scrim ${open ? "scrim--on" : ""}`} onClick={() => setSelected(null)} />
+      <div
+        className={`scrim ${open || billOpen ? "scrim--on" : ""}`}
+        onClick={() => {
+          setSelected(null);
+          setBillFile(null);
+        }}
+      />
+
+      <aside className={`panel panel--wide ${billOpen ? "panel--open" : ""}`} aria-hidden={!billOpen}>
+        <div className="panel__page panel__page--solo">
+          {billFile && <BillFlow key={`${billFile.name}-${billFile.lastModified}`} file={billFile} onClose={() => setBillFile(null)} />}
+        </div>
+      </aside>
 
       <aside className={`panel ${open ? "panel--open" : ""}`} aria-hidden={!open}>
         <div className={`panel__track ${hospital ? "panel__track--detail" : ""}`}>
@@ -268,6 +304,53 @@ export default function Home() {
         </div>
       </aside>
     </div>
+  );
+}
+
+const ACCEPT = "application/pdf,image/png,image/jpeg,image/webp";
+
+function Dropzone({ onFile }: { onFile: (f: File) => void }) {
+  const [over, setOver] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const take = (f: File | undefined) => {
+    if (!f) return;
+    if (!ACCEPT.split(",").includes(f.type)) return setProblem("Upload a PDF or a photo (PNG, JPEG, WEBP).");
+    if (f.size > 20 * 1024 * 1024) return setProblem("That file is over 20 MB.");
+    setProblem(null);
+    onFile(f);
+  };
+  return (
+    <>
+      <label
+        className={`drop ${over ? "drop--over" : ""}`}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          take(e.dataTransfer.files[0]);
+        }}
+      >
+        <input
+          type="file"
+          accept={ACCEPT}
+          onChange={(e) => {
+            take(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 16V4m0 0-4 4m4-4 4 4" />
+          <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+        </svg>
+        <span className="drop__title">Drop your hospital bill here, or click to upload</span>
+        <span className="drop__sub">PDF or photo · itemized bills work best · nothing is stored</span>
+      </label>
+      {problem && <p className="error">{problem}</p>}
+    </>
   );
 }
 

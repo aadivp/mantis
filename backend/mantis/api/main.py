@@ -7,12 +7,31 @@ Interactive docs are generated automatically at http://localhost:8000/docs
 
 from __future__ import annotations
 
-from fastapi import FastAPI, HTTPException, Query
+from contextlib import nullcontext
+from typing import Annotated
+
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 from .. import db
+from ..bills import analyze as bill_analysis
+from ..bills.checks import run_checks
+from ..bills.extract import UnsupportedFile, extract_bill
+from ..bills.match import attach_prices, match_hospital, resolve_codes
+from ..bills.schemas import ExtractedBill, PatientContext
 from ..config import Settings, load_hospitals, load_procedures
+from ..llm import LLMError
+from ..rag.embed import default_embedder
 from .store import PriceStore
+
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+
+
+class AnalyzeRequest(BaseModel):
+    bill: ExtractedBill
+    context: PatientContext = PatientContext()
+    hospital_id: str | None = None
 
 DISCLAIMER = (
     "Prices are what hospitals report in their public price files. They are not a quote "
@@ -28,7 +47,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
-        allow_methods=["GET"],
+        allow_methods=["GET", "POST"],
         allow_headers=["*"],
     )
 
@@ -70,7 +89,75 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"hospital_id": hospital_id, "code": code, "rates": rates,
                 "disclaimer": DISCLAIMER}
 
+    def known_hospitals() -> list[dict]:
+        return [_with_place(h, places) for h in store.hospitals()]
+
+    def rag_conn():
+        """A Postgres connection if the vector tables are built, else a no-op context."""
+        if not settings.database_url:
+            return nullcontext(None)
+        return db.connect(settings.database_url)
+
+    @app.post("/bills/extract")
+    def bills_extract(file: Annotated[UploadFile, File()]) -> dict:
+        """Read an uploaded bill (PDF or photo) into line items. Nothing is stored."""
+        data = file.file.read(MAX_UPLOAD_BYTES + 1)
+        if len(data) > MAX_UPLOAD_BYTES:
+            raise HTTPException(413, "File is larger than 20 MB.")
+        try:
+            bill = extract_bill(data, file.content_type or "")
+        except UnsupportedFile as e:
+            raise HTTPException(415, str(e)) from e
+        except LLMError as e:
+            raise HTTPException(502, str(e)) from e
+        hospitals = known_hospitals()
+        match, score = match_hospital(bill.hospital_name, hospitals)
+        return {
+            "bill": bill.model_dump(),
+            "hospital_id": match["hospital_id"] if match else None,
+            "hospital_match_score": round(score, 2),
+            "hospitals": [{"hospital_id": h["hospital_id"], "display_name": h["display_name"],
+                           "state": h["state"]} for h in hospitals],
+        }
+
+    @app.post("/bills/analyze")
+    def bills_analyze(req: AnalyzeRequest) -> dict:
+        """Match the bill to posted prices, run rule checks, retrieve savings knowledge
+        from pgvector, and have Claude write up every way to lower the bill."""
+        hospital = next((h for h in known_hospitals() if h["hospital_id"] == req.hospital_id),
+                        None)
+        state = (req.context.state or (hospital or {}).get("state") or "").upper() or None
+        with rag_conn() as conn:
+            ready = conn is not None and db.rag_ready(conn)
+            embedder = default_embedder() if ready else None
+            vconn = conn if ready else None
+            matches = resolve_codes(req.bill, embedder, vconn, store, req.hospital_id)
+            attach_prices(matches, store, req.hospital_id, req.context.insurer)
+            checks = run_checks(req.bill, req.context, matches, state)
+            knowledge = bill_analysis.retrieve_knowledge(vconn, embedder, checks,
+                                                         req.context, state)
+        try:
+            analysis = bill_analysis.analyze(req.bill, req.context, hospital, matches,
+                                             checks, knowledge)
+        except LLMError as e:
+            raise HTTPException(502, str(e)) from e
+        return {
+            "analysis": analysis.model_dump(),
+            "hospital": hospital,
+            "matches": [m.model_dump() for m in matches],
+            "checks": [c.model_dump() for c in checks],
+            "knowledge": [k.model_dump() for k in knowledge],
+            "rag_ready": ready,
+            "disclaimer": BILL_DISCLAIMER,
+        }
+
     return app
+
+
+BILL_DISCLAIMER = (
+    "Mantis is an informational tool, not legal, medical or financial advice. Your bill is "
+    "sent to Anthropic's Claude API to be read and is not stored by Mantis."
+)
 
 
 def _hospital_places(settings: Settings) -> dict[str, dict]:

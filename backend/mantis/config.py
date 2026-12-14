@@ -29,6 +29,16 @@ class Settings:
         default_factory=lambda: os.environ.get("CORS_ORIGINS", "http://localhost:3000").split(",")
     )
 
+    migrations_dir: Path = field(
+        default_factory=lambda: Path(
+            os.environ.get("MANTIS_MIGRATIONS_DIR", REPO_ROOT / "db" / "migrations")
+        )
+    )
+
+    @property
+    def knowledge_dir(self) -> Path:
+        return self.config_dir / "knowledge"
+
     @property
     def prices_dir(self) -> Path:
         return self.data_dir / "prices"
