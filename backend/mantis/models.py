@@ -84,6 +84,18 @@ def to_float(value: object) -> float | None:
         return None
 
 
+_US_DATE = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})$")
+
+
+def clean_date(value: object) -> str | None:
+    """Normalize dates to ISO (YYYY-MM-DD). Hospitals often write US-style '9/1/2026'."""
+    text = clean_str(value)
+    if text and (m := _US_DATE.match(text)):
+        month, day, year = (int(g) for g in m.groups())
+        return f"{year:04d}-{month:02d}-{day:02d}"
+    return text
+
+
 def clean_str(value: object) -> str | None:
     if value is None:
         return None

@@ -33,7 +33,7 @@ from pathlib import Path
 
 import ijson
 
-from ..models import PriceRow, clean_str, to_float
+from ..models import PriceRow, clean_date, clean_str, to_float
 
 _META_KEYS = {"hospital_name", "last_updated_on", "version"}
 
@@ -53,7 +53,7 @@ def read_metadata(path: Path) -> dict[str, str]:
 def parse(path: Path, hospital_id: str) -> Iterator[PriceRow]:
     meta = read_metadata(path)
     hospital_name = meta.get("hospital_name")
-    last_updated = meta.get("last_updated_on")
+    last_updated = clean_date(meta.get("last_updated_on"))
     source = path.name
 
     with path.open("rb") as fh:

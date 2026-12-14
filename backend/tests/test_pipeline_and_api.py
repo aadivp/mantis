@@ -50,7 +50,7 @@ def test_quality_flags_problems():
 
 
 def test_end_to_end(settings):
-    results = run(settings, settings.config_dir / "hospitals.yaml")
+    results = run(settings, settings.config_dir / "hospitals.demo.yaml")
     assert {r.hospital_id: r.status for r in results} == {
         "example-general": "ok",
         "lakeside-medical": "ok",

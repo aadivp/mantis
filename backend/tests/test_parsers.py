@@ -1,5 +1,5 @@
 from mantis.ingest import parse_csv, parse_json
-from mantis.models import to_float
+from mantis.models import clean_date, to_float
 
 
 def test_to_float_handles_messy_money():
@@ -51,3 +51,9 @@ def test_csv_wide_parser(samples):
     # ECG has no payer rates at all: one row with just gross/cash.
     ecg = [r for r in rows if r.code == "93000"]
     assert len(ecg) == 1 and ecg[0].payer_name is None and ecg[0].discounted_cash == 40.0
+
+
+def test_clean_date_normalizes_us_dates():
+    assert clean_date("9/1/2026") == "2026-09-01"
+    assert clean_date("2026-03-24") == "2026-03-24"
+    assert clean_date("") is None

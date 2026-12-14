@@ -38,7 +38,16 @@ def parser_for(path: Path):
         return parse_json.parse
     if suffix == ".csv":
         return parse_csv.parse
-    raise ValueError(f"unsupported price file type: {path.name}")
+    if suffix in (".xlsx", ".xls"):
+        raise ValueError(f"Excel price files aren't supported yet: {path.name}")
+    # No useful extension: look at the first non-blank byte.
+    with path.open("rb") as fh:
+        head = fh.read(4096).lstrip(b"\xef\xbb\xbf \t\r\n")
+    if head.startswith((b"{", b"[")):
+        return parse_json.parse
+    if head.startswith((b"<!doctype", b"<html", b"<!DOCTYPE", b"<HTML")):
+        raise ValueError("link returned a web page, not a price file (broken or blocked link)")
+    return parse_csv.parse
 
 
 def resolve_source(h: HospitalConfig, client: httpx.Client, config_dir: Path) -> str:

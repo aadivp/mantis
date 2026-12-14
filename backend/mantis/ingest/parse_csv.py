@@ -24,7 +24,7 @@ import re
 from collections.abc import Iterator
 from pathlib import Path
 
-from ..models import PriceRow, clean_str, to_float
+from ..models import PriceRow, clean_date, clean_str, to_float
 
 _CODE_COL = re.compile(r"^code\|(\d+)$")
 _CODE_TYPE_COL = re.compile(r"^code\|(\d+)\|type$")
@@ -43,7 +43,7 @@ def parse(path: Path, hospital_id: str) -> Iterator[PriceRow]:
         ctx = _Context(
             hospital_id=hospital_id,
             hospital_name=clean_str(meta.get("hospital_name")),
-            last_updated=clean_str(meta.get("last_updated_on")),
+            last_updated=clean_date(meta.get("last_updated_on")),
             source=path.name,
             col={name: i for i, name in enumerate(lower)},
             code_cols=_code_columns(lower),

@@ -8,10 +8,11 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import re
 import shutil
 import zipfile
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 import httpx
 
@@ -33,6 +34,10 @@ def fetch(source: str, dest_dir: Path, client: httpx.Client | None = None) -> Pa
         try:
             with client.stream("GET", source, follow_redirects=True, timeout=120) as resp:
                 resp.raise_for_status()
+                # Links like ".../download" carry the real filename in a header.
+                header_name = _filename_from_disposition(resp.headers.get("content-disposition"))
+                if header_name:
+                    target = dest_dir / f"{prefix}_{header_name}"
                 tmp = target.with_suffix(target.suffix + ".part")
                 with tmp.open("wb") as fh:
                     for chunk in resp.iter_bytes(chunk_size=1 << 20):
@@ -47,6 +52,20 @@ def fetch(source: str, dest_dir: Path, client: httpx.Client | None = None) -> Pa
             raise FileNotFoundError(target)
 
     return _unwrap(target, dest_dir)
+
+
+_DISPOSITION_NAME = re.compile(r'filename\*?=(?:UTF-8\'\')?"?([^";]+)"?', re.IGNORECASE)
+
+
+def _filename_from_disposition(header: str | None) -> str | None:
+    """'attachment; filename="x_standardcharges.csv"' -> 'x_standardcharges.csv' (basename only)."""
+    if not header:
+        return None
+    names = _DISPOSITION_NAME.findall(header)
+    if not names:
+        return None
+    name = Path(unquote(names[-1].strip())).name  # basename: never trust a path from a server
+    return name or None
 
 
 def _unwrap(path: Path, dest_dir: Path) -> Path:

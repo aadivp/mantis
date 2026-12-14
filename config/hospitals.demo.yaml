@@ -1,0 +1,31 @@
+# Which hospitals to ingest.
+#
+# Right now this points at the three SYNTHETIC sample files in ../samples so the
+# whole system runs end to end. To go live, replace them with real hospitals in
+# your chosen metro area. For each one, give either:
+#
+#   website: https://www.some-hospital.org   # Mantis reads <website>/cms-hpt.txt to find the price file
+#   mrf_url: https://.../standardcharges.json # or link the price file directly
+#
+# Relative mrf_url paths are resolved from this config/ folder.
+
+metro: demo
+
+hospitals:
+  - id: example-general
+    name: Example General Hospital
+    mrf_url: ../samples/example-general_standardcharges.json
+    city: Springfield
+    state: ZZ
+
+  - id: lakeside-medical
+    name: Lakeside Medical Center
+    mrf_url: ../samples/lakeside-medical_standardcharges.csv
+    city: Springfield
+    state: ZZ
+
+  - id: riverside-community
+    name: Riverside Community Hospital
+    mrf_url: ../samples/riverside-community_standardcharges.csv
+    city: Springfield
+    state: ZZ

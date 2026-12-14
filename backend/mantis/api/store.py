@@ -11,6 +11,17 @@ from pathlib import Path
 
 import duckdb
 
+# Hospitals label the same 5-digit procedure codes as either CPT or HCPCS
+# (CPT is HCPCS Level I), so searches treat them as one family.
+_EQUIVALENT_CODE_TYPES = {"CPT": ["CPT", "HCPCS"], "HCPCS": ["CPT", "HCPCS"]}
+
+
+def _code_types(code_type: str | None) -> list[str] | None:
+    if not code_type:
+        return None
+    upper = code_type.upper()
+    return _EQUIVALENT_CODE_TYPES.get(upper, [upper])
+
 
 class PriceStore:
     def __init__(self, prices_dir: Path):
@@ -48,8 +59,8 @@ class PriceStore:
         conn = self._conn()
         if conn is None:
             return {"summary": None, "hospitals": []}
-        params = {"code": code, "code_type": code_type.upper() if code_type else None}
-        where = "code = $code AND ($code_type IS NULL OR code_type = $code_type)"
+        params = {"code": code, "types": _code_types(code_type)}
+        where = "code = $code AND ($types IS NULL OR list_contains($types, code_type))"
         with conn:
             hospitals = self._rows(conn.execute(f"""
                 SELECT hospital_id,
@@ -84,15 +95,14 @@ class PriceStore:
         conn = self._conn()
         if conn is None:
             return []
-        params = {"hid": hospital_id, "code": code,
-                  "code_type": code_type.upper() if code_type else None}
+        params = {"hid": hospital_id, "code": code, "types": _code_types(code_type)}
         with conn:
             return self._rows(conn.execute("""
                 SELECT DISTINCT payer_name, plan_name, setting, negotiated_dollar,
                        negotiated_percentage, negotiated_algorithm, estimated_amount, methodology
                 FROM prices
                 WHERE hospital_id = $hid AND code = $code
-                  AND ($code_type IS NULL OR code_type = $code_type)
+                  AND ($types IS NULL OR list_contains($types, code_type))
                   AND payer_name IS NOT NULL
                 ORDER BY negotiated_dollar NULLS LAST, payer_name, plan_name
             """, params))

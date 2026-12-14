@@ -11,7 +11,8 @@ import logging
 import sys
 from pathlib import Path
 
-from ..config import Settings
+from .. import db
+from ..config import Settings, load_hospitals, load_procedures
 from .pipeline import run
 
 
@@ -25,9 +26,16 @@ def main(argv: list[str] | None = None) -> int:
     run_p.add_argument("--procedures", type=Path,
                        default=settings.config_dir / "procedures.yaml")
     run_p.add_argument("--only", nargs="*", help="hospital ids to ingest (default: all)")
+    seed_p = sub.add_parser("seed", help="load hospitals + procedures into Postgres")
+    seed_p.add_argument("--hospitals", type=Path,
+                        default=settings.config_dir / "hospitals.yaml")
+    seed_p.add_argument("--procedures", type=Path,
+                        default=settings.config_dir / "procedures.yaml")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    if args.command == "seed":
+        return seed(settings, args.hospitals, args.procedures)
     results = run(settings, args.hospitals, args.procedures, args.only)
 
     for r in results:
@@ -37,6 +45,19 @@ def main(argv: list[str] | None = None) -> int:
     if failed:
         print(f"FAILED: {', '.join(failed)}", file=sys.stderr)
         return 1
+    return 0
+
+
+def seed(settings: Settings, hospitals_file: Path, procedures_file: Path) -> int:
+    if not settings.database_url:
+        print("DATABASE_URL is not set; nothing to seed", file=sys.stderr)
+        return 1
+    metro, hospitals = load_hospitals(hospitals_file)
+    with db.connect(settings.database_url) as conn:
+        db.upsert_hospitals(conn, metro, hospitals)
+        procedures = load_procedures(procedures_file)
+        db.upsert_procedures(conn, procedures)
+    print(f"seeded {len(hospitals)} hospitals and {len(procedures)} procedures")
     return 0
 
 

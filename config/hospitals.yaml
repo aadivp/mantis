@@ -1,31 +1,163 @@
-# Which hospitals to ingest.
+# DMV (Washington DC metro) general acute-care hospitals.
 #
-# Right now this points at the three SYNTHETIC sample files in ../samples so the
-# whole system runs end to end. To go live, replace them with real hospitals in
-# your chosen metro area. For each one, give either:
+# Price-file links were taken from each health system's cms-hpt.txt on 2026-12-14
+# (run scripts/probe_cms_hpt.py to refresh them). Links change, often yearly:
+# when a hospital starts failing, re-run the probe and update its mrf_url.
 #
-#   website: https://www.some-hospital.org   # Mantis reads <website>/cms-hpt.txt to find the price file
-#   mrf_url: https://.../standardcharges.json # or link the price file directly
+# Area covered: DC; Montgomery, Prince George's, Frederick, Charles counties (MD);
+# Arlington, Fairfax, Loudoun, Prince William counties and Alexandria, Falls Church,
+# Fairfax City, Manassas (VA).
 #
-# Relative mrf_url paths are resolved from this config/ folder.
+# Not included on purpose: federal hospitals (VA, military; not covered by the
+# price-transparency rule), and psychiatric, rehab and long-term-care hospitals.
+#
+# Note on Maryland: the state sets hospital rates for every payer (all-payer model),
+# so Maryland hospitals show much less variation between insurers than DC or Virginia.
 
-metro: demo
+metro: dmv
 
 hospitals:
-  - id: example-general
-    name: Example General Hospital
-    mrf_url: ../samples/example-general_standardcharges.json
-    city: Springfield
-    state: ZZ
+  # ---------------------------------------------------------------- DC
+  - id: gw-university-hospital
+    name: George Washington University Hospital
+    mrf_url: https://uhsfilecdn.eskycity.net/ac/232896725_george-washington-university-hospital_standardcharges.csv
+    city: Washington
+    state: DC
 
-  - id: lakeside-medical
-    name: Lakeside Medical Center
-    mrf_url: ../samples/lakeside-medical_standardcharges.csv
-    city: Springfield
-    state: ZZ
+  - id: howard-university-hospital
+    name: Howard University Hospital
+    mrf_url: https://www.huhealthcare.com/app/files/public/2468f97e-c2b9-47d0-bc38-6237cb34b215/53-0196961_HowardUniversityHospital_StandardCharges.csv
+    city: Washington
+    state: DC
 
-  - id: riverside-community
-    name: Riverside Community Hospital
-    mrf_url: ../samples/riverside-community_standardcharges.csv
-    city: Springfield
-    state: ZZ
+  - id: medstar-georgetown
+    name: MedStar Georgetown University Hospital
+    mrf_url: https://www.medstarhealth.org/-/media/project/mho/medstar/billing-and-insurance/2026/522218584_medstar_georgetown_university_hospital_standardcharges.csv
+    city: Washington
+    state: DC
+
+  - id: medstar-washington-hospital-center
+    name: MedStar Washington Hospital Center
+    mrf_url: https://www.medstarhealth.org/-/media/project/mho/medstar/billing-and-insurance/2026/521272129_medstar_washington_hospital_center_standardcharges.csv
+    city: Washington
+    state: DC
+
+  # ---------------------------------------------------------------- Maryland
+  - id: adventist-shady-grove
+    name: Adventist HealthCare Shady Grove Medical Center
+    mrf_url: https://www.adventisthealthcare.com/app/files/public/5234573e-a91f-456f-919e-dd37620e586c/52-1532556_AdventistHealthCareShadyGroveMedicalCenter_StandardCharges.csv
+    city: Rockville
+    state: MD
+
+  - id: adventist-white-oak
+    name: Adventist HealthCare White Oak Medical Center
+    mrf_url: https://www.adventisthealthcare.com/app/files/public/d73a12fc-fecc-4674-9a62-03326b134182/52-1532556_AdventistHealthCareWhiteOakMedicalCenter_StandardCharges.csv
+    city: Silver Spring
+    state: MD
+
+  - id: adventist-fort-washington
+    name: Adventist HealthCare Fort Washington Medical Center
+    mrf_url: https://www.adventisthealthcare.com/app/files/public/91919297-0df2-4ab4-b788-71160672291c/84-2670875_AdventistHealthCareFortWashingtonMedicalCenter_StandardCharges.csv
+    city: Fort Washington
+    state: MD
+
+  - id: medstar-montgomery
+    name: MedStar Montgomery Medical Center
+    mrf_url: https://www.medstarhealth.org/-/media/project/mho/medstar/billing-and-insurance/2026/520646893_medstar_montgomery_medical_center_standardcharges.csv
+    city: Olney
+    state: MD
+
+  - id: medstar-southern-maryland
+    name: MedStar Southern Maryland Hospital Center
+    mrf_url: https://www.medstarhealth.org/-/media/project/mho/medstar/billing-and-insurance/2026/460726303_medstar_southern_maryland_hospital_center_standardcharges.csv
+    city: Clinton
+    state: MD
+
+  - id: um-capital-region
+    name: UM Capital Region Medical Center
+    mrf_url: https://www.umms.org/standard-charges/521289729_UM-Capital-Region-Medical-Center_standardcharges.csv
+    city: Largo
+    state: MD
+
+  - id: um-charles-regional
+    name: UM Charles Regional Medical Center
+    mrf_url: https://www.umms.org/standard-charges/520445374_UM-Charles-Regional-Medical-Center_standardcharges.csv
+    city: La Plata
+    state: MD
+
+  - id: luminis-doctors-community
+    name: Luminis Health Doctors Community Medical Center
+    mrf_url: https://www.luminishealth.org/sites/default/files/2026-01/1730136532_doctorscommunitymedicalcenter_standardcharges.csv
+    city: Lanham
+    state: MD
+
+  - id: frederick-health
+    name: Frederick Health Hospital
+    mrf_url: https://www.frederickhealth.org/documents/billing%20and%20finance/52-0591612_frederick_health_standardcharges.csv
+    city: Frederick
+    state: MD
+
+  # ---------------------------------------------------------------- Virginia
+  - id: inova-alexandria
+    name: Inova Alexandria Hospital
+    mrf_url: https://www.inova.org/sites/default/files/patient_visitor/price_transparency/2026/540620889_inova-alexandria-hospital_standardcharges.csv
+    city: Alexandria
+    state: VA
+
+  - id: inova-fairfax
+    name: Inova Fairfax Hospital
+    mrf_url: https://www.inova.org/sites/default/files/patient_visitor/price_transparency/2026/540620889_inova-fairfax-hospital_standardcharges.csv
+    city: Falls Church
+    state: VA
+
+  - id: inova-fair-oaks
+    name: Inova Fair Oaks Hospital
+    mrf_url: https://www.inova.org/sites/default/files/patient_visitor/price_transparency/2026/540620889_inova-fair-oaks-hospital_standardcharges.csv
+    city: Fairfax
+    state: VA
+
+  - id: inova-loudoun
+    name: Inova Loudoun Hospital
+    mrf_url: https://www.inova.org/sites/default/files/patient_visitor/price_transparency/2026/540620889_inova-loudoun-hospital_standardcharges.csv
+    city: Leesburg
+    state: VA
+
+  - id: inova-mount-vernon
+    name: Inova Mount Vernon Hospital
+    mrf_url: https://www.inova.org/sites/default/files/patient_visitor/price_transparency/2026/540620889_inova-mount-vernon-hospital_standardcharges.csv
+    city: Alexandria
+    state: VA
+
+  - id: virginia-hospital-center
+    name: VHC Health (Virginia Hospital Center)
+    mrf_url: https://vhchealth.pt.panaceainc.com/MRFDownload/vhchealth/virginiahospitalcenter
+    city: Arlington
+    state: VA
+
+  - id: uva-prince-william
+    name: UVA Health Prince William Medical Center
+    mrf_url: https://brand.uvahealth.com/api/asset/eyJjbGllbnRJZCI6bnVsbCwiaWQiOjE2NDEwMywidGltZXN0YW1wIjoxNzkyNTIzNzc0LCJ2ZXJzaW9uIjoxNzkyNTIwODY1fQ:uva-health:0Fy3YGWShIQI0wR5BcGDh7NMamjELnuHmOBFEzYjiYQ/download
+    city: Manassas
+    state: VA
+
+  - id: uva-haymarket
+    name: UVA Health Haymarket Medical Center
+    mrf_url: https://brand.uvahealth.com/api/asset/eyJjbGllbnRJZCI6bnVsbCwiaWQiOjE2NDEwMiwidGltZXN0YW1wIjoxNzkyNTIzNzc0LCJ2ZXJzaW9uIjoxNzkyNTIwODUxfQ:uva-health:CYJL8z3x9GOFZkjwLeQRIn-vTQud5xWbKRttdhRBs6c/download
+    city: Haymarket
+    state: VA
+
+# ---------------------------------------------------------------- TODO: find links by hand
+# These hospitals' cms-hpt.txt couldn't be read automatically on 2026-12-14.
+# Open the hospital's price-transparency page in a browser, copy the link to its
+# "standard charges" file, and add an entry above with that mrf_url.
+#
+#   Sibley Memorial Hospital (DC)            hopkinsmedicine.org blocked automated requests (403)
+#   Suburban Hospital (Bethesda, MD)         hopkinsmedicine.org blocked automated requests (403)
+#   Children's National Hospital (DC)        childrensnational.org server error (502)
+#   Holy Cross Hospital (Silver Spring, MD)  holycrosshealth.org blocked automated requests (403)
+#   Holy Cross Germantown Hospital (MD)      holycrosshealth.org blocked automated requests (403)
+#   Reston Hospital Center (VA)              hcavirginia.com rate-limited (429); retry later
+#   StoneSprings Hospital Center (VA)        hcavirginia.com rate-limited (429); retry later
+#   Sentara Northern Virginia Medical Center the link in sentara.com/cms-hpt.txt returns 404,
+#                                            and their file may be Excel (.xlsx), not supported yet
+#   Cedar Hill Regional Medical Center (DC)  not checked yet
