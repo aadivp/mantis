@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760">
+<defs>
+  <radialGradient id="g2" cx="0.85" cy="0.05" r="0.6"><stop offset="0" stop-color="#4ade80" stop-opacity="0.16"/><stop offset="1" stop-color="#4ade80" stop-opacity="0"/></radialGradient>
+  <linearGradient id="sv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#86efac" stop-opacity="0.16"/><stop offset="1" stop-color="#86efac" stop-opacity="0.02"/></linearGradient>
+  <linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#86efac"/></linearGradient>
+  <clipPath id="r"><rect width="1280" height="760" rx="24"/></clipPath>
+</defs>
+<g clip-path="url(#r)">
+<rect width="1280" height="760" fill="#070807"/><rect width="1280" height="760" fill="url(#g2)"/>
+<rect x="56.3" y="50.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="62.3" y="50.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="98.3" y="50.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="104.3" y="50.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="56.3" y="62.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="62.3" y="62.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="68.3" y="62.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="74.3" y="62.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="80.3" y="62.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="86.3" y="62.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="92.3" y="62.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="98.3" y="62.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="104.3" y="62.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="62.3" y="68.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="68.3" y="68.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="74.3" y="68.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="80.3" y="68.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="86.3" y="68.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="92.3" y="68.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="98.3" y="68.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="68.3" y="74.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="74.3" y="74.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="80.3" y="74.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="86.3" y="74.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="92.3" y="74.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="74.3" y="80.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="80.3" y="80.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="86.3" y="80.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<rect x="80.3" y="86.3" width="5.4" height="5.4" rx="0.5" fill="#86efac" />
+<text x="120" y="78" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" letter-spacing="3" fill="#86efac">DESIGN THEME</text>
+<text x="1224" y="78" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#8a948b">black &amp; green · dark only</text>
+<g transform="translate(56,128)">
+<rect width="180" height="120" rx="14" fill="#070807" stroke="#ffffff" stroke-opacity="0.12"/>
+<text x="14" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#8a948b">#070807</text>
+<text x="0" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#eef3ee">Background</text>
+<text x="0" y="170" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8a948b">--bg</text></g><g transform="translate(252,128)">
+<rect width="180" height="120" rx="14" fill="#0d0f0d" stroke="#ffffff" stroke-opacity="0.12"/>
+<text x="14" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#8a948b">#0D0F0D</text>
+<text x="0" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#eef3ee">Surface</text>
+<text x="0" y="170" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8a948b">--bg-2</text></g><g transform="translate(448,128)">
+<rect width="180" height="120" rx="14" fill="#eef3ee" stroke="#ffffff" stroke-opacity="0.12"/>
+<text x="14" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#04150a">#EEF3EE</text>
+<text x="0" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#eef3ee">Text</text>
+<text x="0" y="170" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8a948b">--fg</text></g><g transform="translate(644,128)">
+<rect width="180" height="120" rx="14" fill="#8a948b" stroke="#ffffff" stroke-opacity="0.12"/>
+<text x="14" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#04150a">#8A948B</text>
+<text x="0" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#eef3ee">Muted</text>
+<text x="0" y="170" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8a948b">--muted</text></g><g transform="translate(840,128)">
+<rect width="180" height="120" rx="14" fill="#86efac" stroke="#ffffff" stroke-opacity="0.12"/>
+<text x="14" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#04150a">#86EFAC</text>
+<text x="0" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#eef3ee">Mantis green</text>
+<text x="0" y="170" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8a948b">--green</text></g><g transform="translate(1036,128)">
+<rect width="180" height="120" rx="14" fill="#4ade80" stroke="#ffffff" stroke-opacity="0.12"/>
+<text x="14" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#04150a">#4ADE80</text>
+<text x="0" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#eef3ee">Deep green</text>
+<text x="0" y="170" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8a948b">--green-2</text></g>
+
+<!-- Typography -->
+<rect x="56" y="372" width="380" height="340" rx="16" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.08" />
+<text x="80" y="408" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="2.5" fill="#86efac">TYPE</text>
+<text x="80" y="478" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="64" font-weight="700" letter-spacing="-2.5" fill="#eef3ee">Aa</text>
+<text x="80" y="512" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#eef3ee">Geist Sans</text>
+<text x="80" y="534" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#8a948b">Headlines, body and buttons</text>
+<text x="80" y="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="40" fill="#86efac">$5,002</text>
+<text x="80" y="634" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#eef3ee">Geist Mono</text>
+<text x="80" y="656" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#8a948b">Labels, codes and numbers</text>
+<text x="80" y="690" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8a948b">99284 · 85025 · J2405</text>
+
+<!-- Components -->
+<rect x="460" y="372" width="400" height="340" rx="16" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.08" />
+<text x="484" y="408" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="2.5" fill="#86efac">COMPONENTS</text>
+<rect x="484" y="428" width="252" height="40" rx="20" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.1"/>
+<rect x="488" y="432" width="122" height="32" rx="16" fill="#86efac"/>
+<text x="549" y="453" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#04150a">Check my bill</text>
+<text x="673" y="453" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#8a948b">Compare prices</text>
+<rect x="484" y="488" width="352" height="46" rx="12" fill="#86efac"/>
+<text x="660" y="516" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#04150a">Find savings →</text>
+<rect x="484" y="552" width="132" height="26" rx="13" fill="#86efac" fill-opacity="0.12" stroke="#86efac" stroke-opacity="0.35"/>
+<text x="550" y="569.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#86efac">Billing error</text>
+<rect x="628" y="552" width="168" height="26" rx="13" fill="#86efac" fill-opacity="0.12" stroke="#86efac" stroke-opacity="0.35"/>
+<text x="712" y="569.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#86efac">Financial assistance</text>
+<rect x="484" y="596" width="352" height="96" rx="14" fill="url(#sv)" stroke="#86efac" stroke-opacity="0.3"/>
+<text x="502" y="620" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="2" fill="#86efac">POSSIBLE SAVINGS</text>
+<text x="502" y="656" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="-1" fill="#eef3ee">$2,601 – $4,600</text>
+<rect x="502" y="672" width="316" height="6" rx="3" fill="#ffffff" fill-opacity="0.08"/>
+<rect x="502" y="672" width="292" height="6" rx="3" fill="#86efac" fill-opacity="0.35"/>
+<rect x="502" y="672" width="165" height="6" rx="3" fill="url(#bar)"/>
+
+<!-- Next steps -->
+<rect x="868" y="372" width="356" height="340" rx="16" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.08" />
+<text x="888" y="408" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="2.5" fill="#86efac">NEXT STEPS</text>
+<g transform="translate(888,438)">
+<rect width="336" height="42" rx="10" fill="#86efac" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.08"/>
+<circle cx="22" cy="21" r="11" fill="#86efac"/><text x="22" y="25.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#070807">1</text>
+<text x="44" y="26" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#eef3ee">Call billing and say you are self-pay</text></g><g transform="translate(888,490)">
+<rect width="336" height="42" rx="10" fill="#86efac" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.08"/>
+<circle cx="22" cy="21" r="11" fill="#86efac"/><text x="22" y="25.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#070807">2</text>
+<text x="44" y="26" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#eef3ee">Ask to be re-billed at posted cash prices</text></g><g transform="translate(888,542)">
+<rect width="336" height="42" rx="10" fill="#86efac" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.08"/>
+<circle cx="22" cy="21" r="11" fill="#86efac"/><text x="22" y="25.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#070807">3</text>
+<text x="44" y="26" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#eef3ee">Remove the duplicate blood test charge</text></g><g transform="translate(888,594)">
+<rect width="336" height="42" rx="10" fill="#86efac" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.08"/>
+<circle cx="22" cy="21" r="11" fill="#86efac"/><text x="22" y="25.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#070807">4</text>
+<text x="44" y="26" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#eef3ee">Apply for financial assistance first</text></g>
+</g>
+<rect x="0.5" y="0.5" width="1279" height="759" rx="24" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
+</svg>
