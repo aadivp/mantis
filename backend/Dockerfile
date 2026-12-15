@@ -3,6 +3,10 @@ FROM python:3.12-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /app
 
+# Tesseract: open-source OCR that reads photos and scanned bills.
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr \
+    && rm -rf /var/lib/apt/lists/*
+
 # Install dependencies first so Docker can cache this layer between code changes.
 COPY pyproject.toml ./
 RUN mkdir mantis && touch mantis/__init__.py && pip install . && rm -rf mantis

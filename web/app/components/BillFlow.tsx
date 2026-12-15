@@ -1,9 +1,9 @@
 "use client";
 
 // The bill checker, shown in a sliding panel:
-// 1. read   - POST /bills/extract   (Claude reads the PDF/photo into line items)
+// 1. read   - POST /bills/extract   (OCR + simple rules pull out line items; no LLM)
 // 2. confirm- the user checks the hospital and tells us about their coverage
-// 3. analyze- POST /bills/analyze   (price matching + rule checks + RAG + Claude)
+// 3. analyze- POST /bills/analyze   (price matching + rule checks + RAG + LLM next steps)
 // 4. results- savings opportunities, line-by-line prices, dispute letter
 
 import { useEffect, useMemo, useState } from "react";
@@ -39,6 +39,7 @@ type HospitalOption = { hospital_id: string; display_name: string; state: string
 
 type ExtractResponse = {
   bill: Bill;
+  text: string;
   hospital_id: string | null;
   hospital_match_score: number;
   hospitals: HospitalOption[];
@@ -55,6 +56,7 @@ type Context = {
   got_good_faith_estimate: boolean;
   good_faith_estimate_amount: string;
   was_emergency: boolean;
+  amount_due: string;
 };
 
 type Opportunity = {
@@ -90,6 +92,7 @@ type Knowledge = { id: number; title: string; source_url: string | null; text: s
 type AnalyzeResponse = {
   analysis: {
     summary: string;
+    plan: string[];
     amount_due: number | null;
     total_savings_low: number;
     total_savings_high: number;
@@ -151,6 +154,7 @@ export default function BillFlow({ file, onClose }: { file: File; onClose: () =>
     got_good_faith_estimate: false,
     good_faith_estimate_amount: "",
     was_emergency: false,
+    amount_due: "",
   });
 
   // Read the bill as soon as a file arrives.
@@ -176,8 +180,9 @@ export default function BillFlow({ file, onClose }: { file: File; onClose: () =>
               ? "insured"
               : "unknown",
           insurer: data.bill.insurer_name ?? "",
-          state: hospital?.state ?? "",
+          state: (data.bill.patient_state as string | null) ?? hospital?.state ?? "",
           was_emergency: data.bill.visit_type === "emergency",
+          amount_due: data.bill.amount_due != null ? data.bill.amount_due.toFixed(2) : "",
         }));
         setStage({ name: "confirm", data });
       })
@@ -195,7 +200,8 @@ export default function BillFlow({ file, onClose }: { file: File; onClose: () =>
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          bill: data.bill,
+          bill: { ...data.bill, amount_due: num(ctx.amount_due) ?? data.bill.amount_due },
+          bill_text: data.text,
           hospital_id: hospitalId || null,
           context: {
             coverage: ctx.coverage,
@@ -232,7 +238,7 @@ export default function BillFlow({ file, onClose }: { file: File; onClose: () =>
 
       {stage.name === "reading" && (
         <Working
-          lines={["Reading every line on your bill", "Finding billing codes and amounts", "Spotting insurance and collections notes"]}
+          lines={["Reading the text on your bill", "Finding billing codes and amounts", "Spotting insurance and collections notes"]}
         />
       )}
 
@@ -368,6 +374,23 @@ function Confirm({
         </div>
       </div>
 
+      {b.line_items.length === 0 && (
+        <p className="notice">
+          Mantis couldn&rsquo;t pick out individual charges, so the analysis will work from the bill&rsquo;s text.
+          A clear PDF from your patient portal works best.
+        </p>
+      )}
+
+      <label className="field">
+        <span>Amount you owe (fix it if Mantis misread it)</span>
+        <input
+          inputMode="decimal"
+          value={ctx.amount_due}
+          onChange={(e) => set("amount_due", e.target.value)}
+          placeholder="$"
+        />
+      </label>
+
       {b.document_type === "summary_bill" && (
         <p className="notice">
           This looks like a summary bill. Mantis can find more with an itemized bill, which lists every charge.
@@ -457,6 +480,11 @@ function Confirm({
         <LineTable items={b.line_items} />
       </details>
 
+      <details className="lines">
+        <summary>Text Mantis read from your bill (ID numbers removed)</summary>
+        <pre className="rawtext">{data.text}</pre>
+      </details>
+
       <button className="btn btn--primary" type="submit">
         Find savings →
       </button>
@@ -520,6 +548,17 @@ function Results({ data, result }: { data: ExtractResponse; result: AnalyzeRespo
         )}
       </div>
       <p className="lede-sm">{a.summary}</p>
+
+      {a.plan?.length > 0 && (
+        <>
+          <h3>Your next steps</h3>
+          <ol className="plan">
+            {a.plan.map((step, i) => (
+              <li key={i}>{step}</li>
+            ))}
+          </ol>
+        </>
+      )}
       {!result.rag_ready && (
         <p className="notice">The savings knowledge base isn&rsquo;t built on this server yet, so legal protections may be missing.</p>
       )}

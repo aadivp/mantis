@@ -1,6 +1,10 @@
 """Bill analysis tests. Claude and the embedding model are replaced with fakes, so
 these run offline and in CI without an API key."""
 
+import shutil
+from pathlib import Path
+
+import pytest
 from fastapi.testclient import TestClient
 
 from mantis.api.main import create_app
@@ -131,7 +135,7 @@ def test_finalize_drops_unknown_citations_and_caps_totals():
             opportunity(category="future_savings", confidence="high"),
             opportunity(confidence="high", estimated_savings_low=50, estimated_savings_high=1),
         ],
-        questions_to_ask=[], dispute_letter="Dear [NAME]")
+        plan=["Call billing"], questions_to_ask=[], dispute_letter="Dear [NAME]")
     b = bill(amount_due=1500.0, line_items=[BillLineItem(description="x")])
     out = bill_analysis.finalize(analysis, b, knowledge)
     assert out.total_savings_high == 1500 and out.amount_due == 1500
@@ -146,9 +150,9 @@ def test_analyze_endpoint_end_to_end_with_fake_model(settings, monkeypatch):
     run(settings, settings.config_dir / "hospitals.demo.yaml")
     seen = {}
 
-    def fake_analyze(b, ctx, hospital, matches, checks, knowledge):
-        seen.update(matches=matches, checks=checks)
-        return Analysis(summary="ok", amount_due=b.amount_due, total_savings_low=0,
+    def fake_analyze(b, ctx, hospital, matches, checks, knowledge, bill_text=None):
+        seen.update(matches=matches, checks=checks, bill_text=bill_text)
+        return Analysis(summary="ok", plan=[], amount_due=b.amount_due, total_savings_low=0,
                         total_savings_high=0, opportunities=[], questions_to_ask=[],
                         dispute_letter="")
 
@@ -159,8 +163,9 @@ def test_analyze_endpoint_end_to_end_with_fake_model(settings, monkeypatch):
                      charge=4200, patient_owes=4200)])
     resp = client.post("/bills/analyze", json={
         "bill": b.model_dump(), "hospital_id": "example-general",
-        "context": {"coverage": "uninsured"}})
+        "context": {"coverage": "uninsured"}, "bill_text": "MRI KNEE 4,200.00"})
     assert resp.status_code == 200, resp.text
+    assert seen["bill_text"] == "MRI KNEE 4,200.00"
     body = resp.json()
     assert body["rag_ready"] is False
     # Priced against the standard MRI ($1,050 cash), not the limited one ($200).
@@ -192,3 +197,83 @@ def test_hospital_wording_beats_vector_search(settings):
     b = bill(line_items=[BillLineItem(description="mri knee without contrast", charge=4200)])
     m = resolve_codes(b, embedder=None, conn=None, store=store, hospital_id="example-general")
     assert (m[0].code, m[0].match_method) == ("73721", "hospital_text")
+
+
+# ---- reading the bill without an LLM ------------------------------------------------------
+
+SAMPLES = Path(__file__).resolve().parents[2] / "samples/bills"
+SAMPLE_PDF = SAMPLES / "sample-er-bill-inova-alexandria.pdf"
+
+OCR_STYLE_TEXT = """\
+UNIVERSITY OF MARYLAND MEDICAL CENTER
+Statement Date: 03/15/26   Account #: 00012345678
+Patient: A Person, 1 Main St, Baltimore, MD 21201
+Insurance: CareFirst BlueCross
+Date of Birth: 01/02/1980   Member ID: XYZ987654321
+Service Date  Description                 Charges   Ins Paid   You Owe
+02/01/26  0450 99283 ER VISIT LEVEL 3    1,200.00    900.00    300.00
+02/01/26  0300 85025 CBC W/DIFF            150.00    120.00     30.00
+02/01/26  PHARMACY MISC                     45.10      0.00     45.10
+Payment received - thank you              (100.00)
+Total Charges                            1,395.10
+Insurance Paid                           1,020.00
+Balance Due                                $275.10
+Ask us about our financial assistance program.
+"""
+
+
+def test_parser_reads_lines_totals_and_insurance():
+    from mantis.bills.parse import parse_bill_text
+    b = parse_bill_text(OCR_STYLE_TEXT)
+    assert [i.code for i in b.line_items] == ["99283", "85025", None]
+    er = b.line_items[0]
+    assert (er.service_date, er.revenue_code, er.charge, er.patient_owes) == \
+        ("2026-02-01", "0450", 1200.0, 300.0)
+    assert b.line_items[2].description == "PHARMACY MISC"
+    assert (b.total_charges, b.total_insurance_paid, b.amount_due) == (1395.10, 1020.0, 275.10)
+    assert b.insurer_name == "CareFirst BlueCross" and not b.appears_uninsured_or_self_pay
+    assert (b.account_number_last4, b.patient_state, b.visit_type) == ("5678", "MD", "emergency")
+    assert b.document_type == "itemized_bill"
+    assert any("financial assistance" in n for n in b.notes)
+
+
+def test_redact_removes_identifiers_before_text_leaves_the_server():
+    from mantis.bills.parse import redact
+    out = redact(OCR_STYLE_TEXT + "SSN: 123-45-6789")
+    for secret in ("00012345678", "XYZ987654321", "01/02/1980", "123-45-6789"):
+        assert secret not in out
+    assert "****5678" in out
+
+
+def test_find_hospital_in_bill_header():
+    from mantis.bills.match import find_hospital
+    hospitals = [
+        {"hospital_id": "umd", "display_name": "University of Maryland Medical Center"},
+        {"hospital_id": "inova", "display_name": "Inova Alexandria Hospital"},
+    ]
+    match, score, line = find_hospital(OCR_STYLE_TEXT, hospitals)
+    assert match["hospital_id"] == "umd" and line.startswith("UNIVERSITY")
+
+
+def test_extract_endpoint_reads_pdf_text_layer_without_llm(settings):
+    client = TestClient(create_app(settings))
+    resp = client.post("/bills/extract", files={
+        "file": ("bill.pdf", SAMPLE_PDF.read_bytes(), "application/pdf")})
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    lines = body["bill"]["line_items"]
+    assert len(lines) == 10 and body["bill"]["amount_due"] == 5002.0
+    assert body["bill"]["appears_uninsured_or_self_pay"] is True
+    assert "HC BLOOD COUNT COMP AUTO DIFF WBC" in body["text"]
+
+
+@pytest.mark.skipif(shutil.which("tesseract") is None, reason="tesseract not installed")
+def test_ocr_reads_a_phone_photo_of_a_bill():
+    from mantis.bills.ocr import bill_text
+    from mantis.bills.parse import parse_bill_text
+    photo = (SAMPLES / "sample-er-bill-photo.jpg").read_bytes()
+    b = parse_bill_text(bill_text(photo, "image/jpeg"))
+    assert b.amount_due == 5002.0
+    assert b.appears_uninsured_or_self_pay
+    assert sum(1 for i in b.line_items if i.code == "85025") == 2
+    assert len(b.line_items) >= 9

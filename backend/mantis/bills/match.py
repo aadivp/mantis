@@ -40,6 +40,19 @@ def match_hospital(name: str | None, hospitals: list[dict]) -> tuple[dict | None
     return (best, best_score) if best_score >= 0.45 else (None, best_score)
 
 
+def find_hospital(text: str, hospitals: list[dict],
+                  header_lines: int = 12) -> tuple[dict | None, float, str | None]:
+    """The hospital name is almost always in the first few lines of a bill: try each
+    one against the known hospitals and keep the best match."""
+    best, best_score, best_line = None, 0.0, None
+    lines = [ln.strip() for ln in text.splitlines() if len(ln.strip()) >= 6]
+    for line in lines[:header_lines]:
+        match, score = match_hospital(line, hospitals)
+        if match and score > best_score:
+            best, best_score, best_line = match, score, line
+    return best, best_score, best_line
+
+
 def _printed_code(item: BillLineItem) -> tuple[str, str] | None:
     if not item.code:
         return None

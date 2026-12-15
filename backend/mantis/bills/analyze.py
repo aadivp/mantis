@@ -1,6 +1,7 @@
-"""Step 4: retrieval-augmented analysis. Gather the evidence (prices, rule checks,
-relevant savings knowledge from pgvector) and have Claude turn it into a ranked list
-of savings opportunities and a dispute letter, citing only what it was given."""
+"""Step 4: retrieval-augmented analysis. This is the only LLM step. Gather the
+evidence (bill text, posted prices, rule checks, relevant savings knowledge from
+pgvector) and have the LLM turn it into next steps that cut the bill, citing only
+what it was given."""
 
 from __future__ import annotations
 
@@ -44,11 +45,16 @@ COVERAGE_QUERIES = {
 }
 
 SYSTEM = """You are Mantis, a hospital bill advocate for patients in DC, Maryland and \
-Virginia. You find every legitimate way a patient can lower a hospital bill.
+Virginia. Your job is to work out how this patient can pay less, and tell them exactly \
+what to do next.
 
-You're given a transcribed bill, what the patient told us, each line matched to the \
-hospital's own published prices, rule-based red flags, and excerpts from a vetted \
-knowledge base, each with an id.
+You're given:
+- bill_text: the bill as read by OCR. It may contain recognition errors.
+- bill: line items and totals pulled from that text by simple rules. They can miss \
+or mangle lines; use bill_text to correct them, and say so if something important \
+is unreadable.
+- what the patient told us, each line matched to the hospital's own published \
+prices, rule-based red flags, and excerpts from a vetted knowledge base, each with an id.
 
 How to work:
 - Base every opportunity on the evidence provided. Cite knowledge excerpts by id in \
@@ -62,9 +68,11 @@ when a finding depends on one, and lower confidence.
 due. Give a range: low is what's very likely, high is the best realistic outcome. \
 Overlapping opportunities shouldn't double count in the totals. Use 0 for \
 future_savings in the totals.
-- Always include, when relevant: asking for an itemized bill, checking financial \
-assistance, and payment terms. Don't pad the list with generic advice that doesn't \
-fit this bill.
+- `plan` is the heart of the answer: the patient's next steps in order, most money \
+and least effort first (for example: call billing and ask for X, apply for Y, don't \
+pay until Z). Each step is one short sentence starting with a verb.
+- Always consider: asking for an itemized bill, financial assistance, and payment \
+terms. Don't pad with generic advice that doesn't fit this bill.
 - Write for someone who has never read a hospital bill. Short sentences, no jargon \
 without explanation.
 - The dispute letter goes to the hospital billing office, lists each disputed charge \
@@ -98,7 +106,7 @@ def retrieve_knowledge(conn, embedder: Embedder | None, checks: list[Check],
 
 def build_prompt(bill: ExtractedBill, ctx: PatientContext, hospital: dict | None,
                  matches: list[PriceMatch], checks: list[Check],
-                 knowledge: list[KnowledgeChunk]) -> str:
+                 knowledge: list[KnowledgeChunk], bill_text: str | None = None) -> str:
     evidence = {
         "patient": ctx.model_dump(exclude_none=True),
         "hospital": hospital,
@@ -111,10 +119,11 @@ def build_prompt(bill: ExtractedBill, ctx: PatientContext, hospital: dict | None
         f'<excerpt id="{k.id}" title="{k.title}" source="{k.source_url or ""}">\n'
         f"{k.text}\n</excerpt>" for k in knowledge
     ) or "(no knowledge excerpts available)"
+    text = f"<bill_text>\n{bill_text.strip()}\n</bill_text>\n\n" if bill_text else ""
     return (
-        f"<knowledge>\n{sources}\n</knowledge>\n\n"
+        f"<knowledge>\n{sources}\n</knowledge>\n\n{text}"
         f"<evidence>\n{json.dumps(evidence, indent=1, default=str)}\n</evidence>\n\n"
-        "Find every way this patient can lower what they owe."
+        "Work out how this patient can lower what they owe, and what to do next."
     )
 
 
@@ -142,12 +151,14 @@ def finalize(analysis: Analysis, bill: ExtractedBill, knowledge: list[KnowledgeC
 
 def analyze(bill: ExtractedBill, ctx: PatientContext, hospital: dict | None,
             matches: list[PriceMatch], checks: list[Check], knowledge: list[KnowledgeChunk],
+            bill_text: str | None = None,
             ask: Callable[..., Analysis] = llm.structured) -> Analysis:
     analysis = ask(
         schema=Analysis,
         system=SYSTEM,
         content=[{"type": "text",
-                  "text": build_prompt(bill, ctx, hospital, matches, checks, knowledge)}],
+                  "text": build_prompt(bill, ctx, hospital, matches, checks,
+                                              knowledge, bill_text)}],
         effort="high",
         max_tokens=32000,
     )

@@ -1,5 +1,5 @@
-"""Data shapes for bill analysis. The extraction and analysis models are also the
-JSON schemas Claude must answer in (structured outputs), so keep them simple."""
+"""Data shapes for bill analysis. `Analysis` is also the JSON schema the LLM must
+answer in (structured outputs), so keep it simple."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-# ---- What Claude reads off the bill -------------------------------------------------
+# ---- What the rules read off the bill ------------------------------------------------
 
 
 class BillLineItem(BaseModel):
@@ -133,6 +133,9 @@ class Opportunity(BaseModel):
 
 class Analysis(BaseModel):
     summary: str = Field(description="2-3 sentences: what this bill is and the headline finding")
+    plan: list[str] = Field(
+        description="The patient's next steps to cut this bill, in the order to do them: "
+        "3-7 short imperative steps that combine the opportunities below")
     amount_due: float | None
     total_savings_low: float
     total_savings_high: float

@@ -565,6 +565,50 @@ h1 {
 @keyframes pulse { 50% { transform: scale(0.88); box-shadow: 0 0 20px rgba(134, 239, 172, 0.25); } }
 @keyframes grow { from { width: 0; } }
 
+/* Next steps + raw bill text */
+.plan {
+  list-style: none;
+  counter-reset: step;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.plan li {
+  counter-increment: step;
+  position: relative;
+  padding: 0.7rem 0.9rem 0.7rem 2.9rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--green-dim);
+  line-height: 1.45;
+}
+.plan li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0.8rem;
+  top: 0.65rem;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 600 0.75rem/1 var(--mono);
+  color: var(--bg);
+  background: var(--green);
+}
+.rawtext {
+  max-height: 260px;
+  overflow: auto;
+  margin: 0.5rem 0 0;
+  padding: 0.8rem;
+  border-radius: 10px;
+  background: var(--card);
+  font: 0.72rem/1.5 var(--mono);
+  white-space: pre-wrap;
+  color: var(--muted);
+}
+
 @keyframes drop { from { opacity: 0; transform: translateY(-4px); } }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 @keyframes shimmer { to { background-position: -200% 0; } }

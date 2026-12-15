@@ -171,16 +171,19 @@ and add a test. Over time this becomes your most valuable asset.
 
 ## 10. The bill checker: LLM + RAG (`backend/mantis/bills/`, `backend/mantis/rag/`)
 
-A user uploads a hospital bill. Four steps turn it into a list of savings:
+A user uploads a hospital bill. The LLM is used for one thing only: turning the evidence into next steps. Everything before that is plain code.
 
 | Step | Code | What happens |
 |---|---|---|
-| 1. Read | `bills/extract.py` | Claude (`claude-opus-5-5`) reads the PDF or photo and returns line items as validated JSON (structured outputs with a Pydantic schema). Only the last 4 digits of account numbers are kept. |
-| 2. Match | `bills/match.py` | Each line gets a billing code: printed on the bill, or found by **vector search**. The line's text is embedded and compared with ~100K code descriptions taken from the hospitals' own price files ("HC CBC W/DIFF" → CPT 85025). Then DuckDB looks up that hospital's posted list price, cash price and insurer rate. |
-| 3. Check | `bills/checks.py` | Plain-Python rules that don't need a model: duplicates, charges above the hospital's own list or cash price, room charged on discharge day, a bill $400+ over the Good Faith Estimate, income-based financial assistance (federal poverty level math). |
-| 4. Analyze | `bills/analyze.py` | **RAG.** The checks and the patient's situation become search queries. pgvector returns the most relevant sections of the savings knowledge base (`config/knowledge/*.md`: No Surprises Act, 501(r) charity care, Maryland's all-payer rules, Medicaid look-back, billing errors...). Claude gets the bill, prices, checks and those excerpts, and writes ranked opportunities, savings ranges, questions to ask and a dispute letter, citing excerpts by id. `finalize()` then drops citations it wasn't given and caps savings at the amount due. |
+| 1. Read | `bills/ocr.py` | Turn the file into text. PDFs from a patient portal have a text layer, read with pypdfium2. Photos and scans go through **Tesseract**, an open-source OCR engine. No LLM. |
+| 2. Parse | `bills/parse.py` | Regex rules pull out each charge row (date, revenue code, CPT/HCPCS code, description, quantity, amounts) and the totals, amount due, insurer and self-pay status. `redact()` strips SSNs, birth dates, member IDs and account numbers (keeping the last 4) before the text goes anywhere. The user can check the amount and the text before continuing. |
+| 3. Match | `bills/match.py` | The hospital is found by comparing the bill's first lines with the 21 known hospitals. Each line gets a billing code: printed on the bill, the same wording in the hospital's own price file, or **vector search** over ~63K code descriptions ("HC CBC W/DIFF" → CPT 85025). DuckDB then looks up that hospital's posted list, cash and insurer prices. |
+| 4. Check | `bills/checks.py` | Plain-Python rules: duplicates, charges above the hospital's own list or cash price, room charged on discharge day, a bill $400+ over the Good Faith Estimate, income-based financial assistance (federal poverty level math). |
+| 5. Next steps | `bills/analyze.py` | **RAG + LLM.** The checks and the patient's situation become search queries; pgvector returns the most relevant sections of the savings knowledge base (`config/knowledge/*.md`). The LLM gets the bill text, parsed lines, prices, checks and those excerpts, and returns an ordered plan, savings ranges, questions to ask and a dispute letter, citing excerpts by id. `finalize()` drops citations it wasn't given and caps savings at the amount due. |
 
-**Why both rules and an LLM?** Rules are exact and testable but rigid; the model handles messy bills and explains things in plain English. Rules find the money; the model explains it and catches what rules can't. Retrieval keeps the model's legal claims grounded in vetted, sourced text instead of its memory.
+**Why not use the LLM to read the bill too?** OCR and regexes are free, fast, deterministic and testable, and the bill's images never leave the server. The rules don't have to be perfect: the LLM also sees the raw text and can fill in lines the parser missed.
+
+**Why rules and an LLM?** Rules find the money exactly; the model explains it, orders the steps and handles messy bills. Retrieval keeps its legal claims grounded in vetted, sourced text instead of its memory.
 
 **The vector database.** Postgres with the pgvector extension (`db/migrations/002_rag.sql`): `code_catalog` and `knowledge_chunks`, each with a 384-number `embedding` column and an HNSW index for fast nearest-neighbour search by cosine distance. Embeddings come from `BAAI/bge-small-en-v1.5`, run locally with fastembed (ONNX), so indexing costs nothing and needs no key. Build it with:
 
@@ -188,7 +191,7 @@ A user uploads a hospital bill. Four steps turn it into a list of savings:
 docker compose run --rm ingest mantis-ingest index
 ```
 
-**Privacy.** Bills are processed in memory and sent to the Claude API; Mantis doesn't store them. A real deployment handling other people's bills would need a privacy policy and a review of HIPAA obligations.
+**Privacy.** Bills are read in memory on the server. Only the redacted text is sent to the Claude API, and Mantis doesn't store either. A real deployment handling other people's bills would need a privacy policy and a review of HIPAA obligations.
 
 # What to learn, in order
 
